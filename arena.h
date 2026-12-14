@@ -7,22 +7,31 @@
 
 struct Block{
     void *base_ptr;
+    // end_ptr = next_block - 1
     uint16_t size;
     struct Block* next_block;
+    //
 };
 
 struct Arena{
     void *base;
+    void *tail;
     uint16_t reserved_size;
-    uint16_t used_size;
-    Block *allocated_block;
+    uint16_t commited_size;
+    struct Block *allocated_block;
 };
+
+struct Arena *init_arena(size_t size);
+//free_block();
+void reset_arena(struct Arena *arena);
+void free_arena(struct Arena *arena);
 
 #endif //ARENA_H
 
-Arena *init_arena(size_t size){
-    Arena *arena;
-    if((arena = (Arena *)malloc(sizeof(Arena))) == NULL){
+//#ifdef ARENA_IMPLEMENTATION
+struct Arena *init_arena(size_t size){
+    struct Arena *arena;
+    if((arena = (struct Arena *)malloc(sizeof(struct Arena))) == NULL){
         fprintf(stderr, "Malloc returned a NULL pointer for the arena\n");
         exit(1);
     }
@@ -32,13 +41,28 @@ Arena *init_arena(size_t size){
         exit(1);
     }
     arena->base = p;
+    arena->tail = (void *)((unsigned int *)arena->base + 1);
     arena->reserved_size = size;
-    arena->used_size = 0;
+    arena->commited_size = 0;
     arena->allocated_block = NULL;
     return arena;
 }
-//allocate_block()
-//reset_arena()
-//free_arena()
-#ifdef ARENA_IMPLEMENTATION
-#endif //ARENA_IMPLEMENTATION
+// struct Block *allocate_block(struct Arena *arena, size_t size){
+//     if(arena->allocated_block != NULL){
+//         arena->tail = (void *)((unsigned int *)arena->tail + size);
+//         arena->commited_size = arena->commited_size + size;
+//     }
+//     return
+// }
+//free_block()
+void reset_arena(struct Arena *arena){
+    arena->reserved_size = 0;
+    arena->commited_size = 0;
+    arena->allocated_block = NULL;
+    return;
+}
+void free_arena(struct Arena *arena){
+    free(arena);
+    return;
+}
+//#endif //ARENA_IMPLEMENTATION
